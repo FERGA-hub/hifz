@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Abdurahmoniy — hifz yordamchisi</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ======== BOSH MENYU ======== -->
+<section id="s-menu" class="screen on">
+  <div class="hero">
+    <div class="hero-t">Abdurahmoniy mushafi</div>
+    <div class="hero-s">Hifz va takror yordamchisi</div>
+  </div>
+  <div class="menu">
+    <button class="mi" data-go="read"><b>Mutolaa</b><span>Oddiy o‘qish</span></button>
+    <button class="mi" data-go="hifz"><b>Hifz</b><span>Yangi yodlash</span></button>
+    <button class="mi" data-go="takror"><b>Takror</b><span>Jonli blur rejimi</span></button>
+    <button class="mi" data-go="tarteel"><b>Tarteel</b><span>Ovoz tanish ekrani</span></button>
+    <button class="mi" data-go="exam"><b>Test / Ustoz</b><span>Jimjit imtihon</span></button>
+    <button class="mi" data-go="results"><b>Mening natijalarim</b><span>Saqlangan imtihonlar</span></button>
+    <button class="mi" data-go="cal"><b>Sozlash</b><span>Ovoz yozuvi bilan kalibrovka</span></button>
+    <button class="mi" data-go="plan"><b>Murojaa rejasi</b><span>Issiqlik xaritasi va kunlik reja</span></button>
+  </div>
+  <p class="foot" id="menuFoot"></p>
+</section>
+
+<!-- ======== HIFZ (tez kunda) ======== -->
+<section id="s-hifz" class="screen">
+  <div class="bar"><button class="bk" data-go="menu">‹ Orqaga</button><span>Hifz</span><i></i></div>
+  <div class="soon">
+    <div class="soon-i">🌱</div>
+    <h2>Tez kunda</h2>
+    <p>Yangi bet yodlash rejimi tayyorlanmoqda: bo‘lib-bo‘lib takrorlash, kundalik reja va mustahkamlash.</p>
+  </div>
+</section>
+
+<!-- ======== MUTOLAA / TAKROR / IMTIHON — umumiy o‘qish ekrani ======== -->
+<section id="s-page" class="screen">
+  <div class="viewport" id="viewport">
+    <div class="pagewrap" id="pagewrap">
+      <div id="pageImg" role="img" aria-label="mushaf sahifasi"></div>
+      <div id="masks"></div>
+    </div>
+    <div class="textpane" id="textpane"></div>
+  </div>
+
+  <!-- yuqori panel -->
+  <div class="panel top" id="panelTop">
+    <button class="bk" data-go="menu">‹</button>
+    <div class="ptitle"><span id="pTitle">—</span><small id="pSub"></small></div>
+    <button class="icon" id="btnEye" title="Ko‘z">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path id="eyePath" fill="currentColor" d="M12 5c-5 0-9 4.5-9 7s4 7 9 7 9-4.5 9-7-4-7-9-7zm0 11.5A4.5 4.5 0 1 1 16.5 12 4.5 4.5 0 0 1 12 16.5zm0-7A2.5 2.5 0 1 0 14.5 12 2.5 2.5 0 0 0 12 9.5z"/></svg>
+    </button>
+  </div>
+
+  <!-- pastki panel -->
+  <div class="panel bot" id="panelBot">
+    <div class="row1">
+      <button class="nav" id="btnPrev">‹ bet</button>
+      <input id="pageNum" inputmode="numeric" aria-label="bet raqami">
+      <button class="nav" id="btnNext">bet ›</button>
+    </div>
+    <div class="row1 chips">
+      <button class="chip" id="btnLuqma">Luqma: OFF</button>
+      <button class="chip" id="btnHelp">Yordam: yo‘q</button>
+      <button class="chip" id="btnMic">🎤 Ovoz</button>
+    </div>
+    <div class="row2" id="rowDrive">
+      <button class="drv ok" id="dOk">To‘g‘ri o‘qidim</button>
+      <button class="drv bad" id="dBad">Xato</button>
+      <button class="drv" id="dSil">Jim</button>
+      <button class="drv" id="dAuto">▶ Demo</button>
+      <button class="drv stop" id="dStop">To‘xtatish</button>
+    </div>
+    <div class="live" id="live"></div>
+  </div>
+</section>
+
+<!-- ======== TARTEEL — ovoz tanish ekrani ======== -->
+<section id="s-tarteel" class="screen">
+  <div class="bar"><button class="bk" data-go="menu">‹ Orqaga</button><span>Tarteel</span><i></i></div>
+  <div class="pad">
+    <div class="mic"><div class="mic-i" id="micDot">●</div><div id="micState">Tekshirilmoqda…</div></div>
+    <div class="card" id="micCard"></div>
+    <button class="go" id="micStart">Mikrofonni yoqish va modelni yuklash</button>
+    <div class="bar2"><div class="barfill" id="dlBar"></div></div>
+    <div class="hint" id="dlInfo"></div>
+    <h3>Tanilgan so‘zlar</h3>
+    <div class="heard" id="heard">—</div>
+    <h3>Dvigatel holati</h3>
+    <div class="kv" id="engine"></div>
+  </div>
+</section>
+
+<!-- ======== IMTIHON: hajm tanlash ======== -->
+<section id="s-scope" class="screen">
+  <div class="bar"><button class="bk" data-go="menu">‹ Orqaga</button><span>Jimjit imtihon</span><i></i></div>
+  <div class="pad">
+    <h3>Hajmni tanlang</h3>
+    <div class="scopes">
+      <button class="sc" data-scope="page">1 bet</button>
+      <button class="sc" data-scope="rub">1 rub‘</button>
+      <button class="sc" data-scope="half_juz">Yarim pora</button>
+      <button class="sc" data-scope="juz">1 pora</button>
+    </div>
+    <h3>Qayerdan boshlanadi</h3>
+    <label class="fld">Bet raqami <input id="exPage" inputmode="numeric" value="1"></label>
+    <div class="hint" id="exHint"></div>
+    <button class="go" id="exStart">Imtihonni boshlash</button>
+    <p class="note">Imtihonda sahifa to‘liq yopiq turadi, to‘g‘ri o‘qilsa ham ochilmaydi. Xato ovozlari o‘chiriladi.</p>
+  </div>
+</section>
+
+<!-- ======== NATIJA HISOBOTI ======== -->
+<section id="s-report" class="screen">
+  <div class="bar"><button class="bk" data-go="menu">‹ Menyu</button><span>Natija</span><i></i></div>
+  <div class="pad" id="report"></div>
+</section>
+
+<!-- ======== MENING NATIJALARIM ======== -->
+<section id="s-results" class="screen">
+  <div class="bar"><button class="bk" data-go="menu">‹ Orqaga</button><span>Mening natijalarim</span><i></i></div>
+  <div class="pad" id="resultList"></div>
+</section>
+
+<!-- ======== MUROJAA REJASI ======== -->
+<section id="s-plan" class="screen">
+  <div class="bar"><button class="bk" data-go="menu">‹ Orqaga</button><span>Murojaa rejasi</span><i></i></div>
+  <div class="pad">
+    <h3>Bugungi reja</h3>
+    <div id="planList"></div>
+    <h3>Issiqlik xaritasi — 608 bet</h3>
+    <div class="legend">
+      <span><i class="dot g"></i>mustahkam</span>
+      <span><i class="dot y"></i>e‘tibor</span>
+      <span><i class="dot r"></i>zaif</span>
+      <span><i class="dot n"></i>sinalmagan</span>
+    </div>
+    <div id="heat" class="heat"></div>
+    <div class="hint" id="heatInfo">Betga teginsangiz tafsiloti chiqadi.</div>
+    <div id="heatCard"></div>
+  </div>
+</section>
+
+<!-- ======== KALIBROVKA ======== -->
+<section id="s-cal" class="screen">
+  <div class="bar"><button class="bk" data-go="menu">‹ Orqaga</button><span>Sozlash</span><i></i></div>
+  <div class="pad">
+    <p class="note">Tayyor ovoz yozuvini shu yerga bersangiz, ilova uni o‘z dvigatelidan o‘tkazadi va
+      qaysi so‘zlarni qanday eshitganini yozib beradi. Fayl hech qayerga yuborilmaydi —
+      hammasi shu qurilmada ishlanadi.</p>
+    <h3>1 · Qaysi betlar o‘qilgan</h3>
+    <label class="fld">Birinchi bet <input id="calPage" inputmode="numeric" value="1"></label>
+    <label class="fld" style="margin-top:8px">Nechta bet <input id="calN" inputmode="numeric" value="1"></label>
+    <h3>2 · Ovoz fayli</h3>
+    <input type="file" id="calFile" accept="audio/*,.m4a,.mp3,.wav,.ogg,.caf">
+    <button class="go" id="calRun">Tekshirishni boshlash</button>
+    <div class="bar2"><div class="barfill" id="calBar"></div></div>
+    <div class="hint" id="calInfo"></div>
+    <div id="calOut"></div>
+  </div>
+</section>
+
+<!-- ======== BIR MARTALIK O'RNATISH ======== -->
+<section id="s-setup" class="screen">
+  <div class="bar"><span>Mushaf tasvirlari</span><i></i></div>
+  <div class="pad">
+    <div class="soon-i" style="text-align:center">📖</div>
+    <h2 style="text-align:center">Bir marta yuklab qo‘yiladi</h2>
+    <p class="note">Abdurahmoniy mushafining tasvirlari ilova ichida tarqatilmaydi — ular nashriyotga
+      tegishli. O‘zingizdagi <b>mushaf.dat</b> faylini bir marta tanlasangiz, u shu qurilma xotirasiga
+      yoziladi va keyin internetsiz ham ishlayveradi.</p>
+    <input type="file" id="setFile" accept=".dat,application/octet-stream">
+    <button class="go" id="setRun">Yuklash</button>
+    <div class="bar2"><div class="barfill" id="setBar"></div></div>
+    <div class="hint" id="setInfo"></div>
+    <p class="note">Fayl internetga yuborilmaydi. O‘chirish uchun brauzer ma’lumotlarini tozalang.</p>
+  </div>
+</section>
+
+<div id="toast"></div>
+<script src="store.js"></script>
+<script src="asr.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
