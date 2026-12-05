@@ -718,7 +718,73 @@ async function startTarteel(){
 
 /* ---------- 16b. Kalibrovka ---------- */
 let CALLOG=null;
-function setupCal(){ $('#calInfo').textContent=''; $('#calOut').innerHTML=''; }
+function setupCal(){ $('#calInfo').textContent=''; $('#calOut').innerHTML=''; $('#calProbeOut').innerHTML=''; }
+
+/* --- 1-qadam: diagnostika --- */
+let PROBE=null, PSTOP={stop:false};
+function probeTable(rows){
+  return '<div class="kv" style="direction:ltr">'+rows.map(r=>{
+    const v = r.holat ? '<span style="color:var(--dim)">'+r.holat+'</span>'
+            : r.xato ? '<span style="color:var(--bad)">'+r.xato.slice(0,70)+'</span>'
+            : r.buzilgan ? '<span style="color:var(--warn)">buzilgan javob ('+r.soz+' so‘z)</span>'
+            : '<span style="color:var(--ok)">'+r.soz+' so‘z · '+r.ms+' ms</span>';
+    return '<div><span>'+r.variant+'</span><b>'+v+'</b></div>'+
+      (r.matn? '<div style="display:block;direction:rtl;text-align:right;font-size:17px;'+
+               'line-height:1.9;color:#cfd6dd;border:0;padding:2px 0 8px">'+r.matn.slice(0,160)+'</div>':'');
+  }).join('')+'</div>';
+}
+$('#calProbe').onclick=async()=>{
+  const f=$('#calFile').files[0];
+  if(!f){ toast('Avval ovoz faylini tanlang'); return; }
+  if(!window.ASR){ toast('Ovoz moduli yo‘q'); return; }
+  PSTOP={stop:false};
+  $('#calProbeOut').innerHTML='<p class="note">Ovoz fayli o‘qilmoqda…</p>';
+  let res=null;
+  try{
+    const buf=await f.arrayBuffer();
+    res=await ASR.probe(buf, rows=>{ $('#calProbeOut').innerHTML=probeTable(rows); }, PSTOP);
+  }catch(e){ $('#calProbeOut').innerHTML='<p class="note">Xato: '+(e&&e.message||e)+'</p>'; return; }
+  PROBE=res;
+  const good=res.natijalar.filter(r=>!r.xato && !r.buzilgan && r.soz>=3);
+  $('#calProbeOut').innerHTML=
+    '<h3>Ovoz fayli</h3>'+
+    '<div class="kv"><div><span>Uzunligi</span><b>'+res.pcm.soniya+' s</b></div>'+
+      '<div><span>O‘rtacha baland.</span><b>'+res.pcm.rms+'</b></div>'+
+      '<div><span>Eng baland</span><b>'+res.pcm.peak+'</b></div>'+
+      '<div><span>Mutlaq jim ulush</span><b>'+Math.round(res.pcm.jim_ulush*100)+'%</b></div>'+
+      '<div><span>Tanlangan chegara</span><b>'+res.rms_auto+'</b></div>'+
+      '<div><span>Sinov bo‘lagi</span><b>'+res.clip_sec+' s</b></div></div>'+
+    '<p class="note">Pastdagi tugma — ilova <i>o‘zi eshitgan</i> ovoz. Agar bu yerda qiroatingiz '+
+      'toza eshitilmasa, muammo modelda emas, faylni o‘qishda.</p>'+
+    '<button class="undo" id="calPlay">▶ Ilova eshitgan ovozni tinglash</button>'+
+    '<h3>Variantlar</h3>'+probeTable(res.natijalar)+
+    (good.length
+      ? '<h3>Tanlash</h3>'+good.map((r,i)=>'<button class="pb" style="margin:0 6px 6px 0" data-pick="'+
+          res.natijalar.indexOf(r)+'">'+r.variant+'</button>').join('')+
+        '<p class="note">Qaysi variantning matni eng to‘g‘ri bo‘lsa, shuni tanlang — ilova doim o‘shani ishlatadi.</p>'
+      : '<p class="note">Hech bir variant toza matn bermadi. Hisobotni saqlab menga yuboring.</p>')+
+    '<button class="go" id="calPSave">Diagnostika hisobotini saqlash (JSON)</button>';
+  $('#calPlay').onclick=async()=>{
+    try{
+      const buf=await f.arrayBuffer(); const pcm=await ASR.decode(buf);
+      const a=new Audio(URL.createObjectURL(ASR.wav(pcm))); a.controls=true; a.play();
+      $('#calPlay').replaceWith(a);
+    }catch(e){ toast('Eshittirib bo‘lmadi: '+(e&&e.message||e)); }
+  };
+  $$('#calProbeOut [data-pick]').forEach(b=>b.onclick=()=>{
+    const r=res.natijalar[+b.dataset.pick];
+    ASR.use(r.cand); toast(r.variant+' tanlandi'); 
+    $$('#calProbeOut [data-pick]').forEach(x=>x.style.background='');
+    b.style.background='var(--ok)';
+  });
+  $('#calPSave').onclick=()=>{
+    const out=Object.assign({},res,{natijalar:res.natijalar.map(r=>({
+      variant:r.variant, soz:r.soz, ms:r.ms, buzilgan:r.buzilgan, xato:r.xato, matn:r.matn}))});
+    const bl=new Blob([JSON.stringify(out,null,1)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(bl);
+    a.download='diagnostika-'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+  };
+};
 $('#calRun').onclick=async()=>{
   const f=$('#calFile').files[0];
   if(!f){ toast('Avval ovoz faylini tanlang'); return; }
